@@ -1,0 +1,38 @@
+﻿<h2>Ordenes de Compra</h2>
+
+<p class="error" *ngIf="mensajeError">{{ mensajeError }}</p>
+
+<form (submit)="guardar(); $event.preventDefault()">
+  <select [(ngModel)]="nuevaOrden.productoId" name="productoId" [disabled]="cargandoProductos" required>
+    <option [ngValue]="0">{{ cargandoProductos ? 'Cargando productos...' : 'Seleccione producto' }}</option>
+    <option *ngFor="let p of productos" [ngValue]="p.productoId">{{ p.nombre }}</option>
+  </select>
+  <input [(ngModel)]="nuevaOrden.cantidad" name="cantidad" type="number" min="1" placeholder="Cantidad" required />
+  <button type="submit" [disabled]="guardando || cargandoProductos">{{ guardando ? 'Guardando...' : 'Agregar Orden' }}</button>
+</form>
+
+<p class="status" *ngIf="cargando">Cargando ordenes...</p>
+<p class="status" *ngIf="!cargando && ordenes.length === 0 && !mensajeError">No hay ordenes registradas.</p>
+
+<div class="table-wrapper" *ngIf="!cargando && ordenes.length > 0">
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let o of ordenes">
+        <td>{{ o.fecha | date:'short' }}</td>
+        <td>{{ nombreProducto(o) }}</td>
+        <td>{{ o.cantidad }}</td>
+        <td class="actions">
+          <button (click)="eliminar(o.ordenCompraId)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

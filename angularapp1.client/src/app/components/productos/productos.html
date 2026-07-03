@@ -1,0 +1,47 @@
+﻿<h2>Productos</h2>
+
+<p class="error" *ngIf="mensajeError">{{ mensajeError }}</p>
+
+<form (submit)="guardar(); $event.preventDefault()">
+  <input [(ngModel)]="nuevoProducto.nombre" name="nombre" placeholder="Nombre" required />
+  <input [(ngModel)]="nuevoProducto.descripcion" name="descripcion" placeholder="Descripcion" required />
+  <input [(ngModel)]="nuevoProducto.precio" name="precio" type="number" min="0" step="0.01" placeholder="Precio" required />
+  <input [(ngModel)]="nuevoProducto.stock" name="stock" type="number" min="0" placeholder="Stock" required />
+  <select [(ngModel)]="nuevoProducto.proveedorId" name="proveedorId" [disabled]="cargandoProveedores" required>
+    <option [ngValue]="0">{{ cargandoProveedores ? 'Cargando proveedores...' : 'Seleccione proveedor' }}</option>
+    <option *ngFor="let p of proveedores" [ngValue]="p.proveedorId">{{ p.nombre }}</option>
+  </select>
+  <button type="submit" [disabled]="guardando || cargandoProveedores">{{ guardando ? 'Guardando...' : (editando ? 'Actualizar' : 'Agregar') }}</button>
+  <button type="button" *ngIf="editando" (click)="cancelar()" [disabled]="guardando">Cancelar</button>
+</form>
+
+<p class="status" *ngIf="cargando">Cargando productos...</p>
+<p class="status" *ngIf="!cargando && productos.length === 0 && !mensajeError">No hay productos registrados.</p>
+
+<div class="table-wrapper" *ngIf="!cargando && productos.length > 0">
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Descripcion</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Proveedor</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of productos">
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.descripcion }}</td>
+        <td>{{ p.precio | currency }}</td>
+        <td>{{ p.stock }}</td>
+        <td>{{ nombreProveedor(p) }}</td>
+        <td class="actions">
+          <button (click)="editar(p)">Editar</button>
+          <button (click)="eliminar(p.productoId)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
